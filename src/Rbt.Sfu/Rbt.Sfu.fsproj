@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <PackageId>Rbt.Sfu</PackageId>
+    <Description>Selective forwarding unit in F#: rooms, simulcast layer selection, media routing, signaling and WebM recording on top of Rbt.WebRtc.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Domain/Types.fs" />
+    <Compile Include="Domain/Room.fs" />
+    <Compile Include="Domain/Simulcast.fs" />
+    <Compile Include="Media/MediaRouter.fs" />
+    <Compile Include="Media/SimulcastSelector.fs" />
+    <Compile Include="Media/BandwidthEstimator.fs" />
+    <Compile Include="Recording/WebmWriter.fs" />
+    <Compile Include="Recording/Recorder.fs" />
+    <Compile Include="Signaling/Messages.fs" />
+    <Compile Include="Signaling/SignalingHandler.fs" />
+    <Compile Include="Hosting/RoomManager.fs" />
+    <Compile Include="Hosting/PeerConnection.fs" />
+    <Compile Include="Hosting/Hosting.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="4.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Switch to <PackageReference Include="Rbt.WebRtc" Version="0.1.0" /> once published. -->
+    <ProjectReference Include="../../../rbt-webrtc/Rbt.WebRtc.fsproj" />
+  </ItemGroup>
+</Project>

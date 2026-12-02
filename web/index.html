@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebRTC SFU Test Client</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00d9ff;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #16213e;
+            border-radius: 8px;
+        }
+
+        .controls input, .controls select {
+            padding: 10px 15px;
+            border: 1px solid #0f3460;
+            border-radius: 4px;
+            background: #1a1a2e;
+            color: #eee;
+            font-size: 14px;
+        }
+
+        .controls input:focus, .controls select:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #00d9ff;
+            color: #1a1a2e;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #00b8d4;
+        }
+
+        .btn-danger {
+            background: #e94560;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #c73e54;
+        }
+
+        .btn-secondary {
+            background: #0f3460;
+            color: #eee;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #1a4a7a;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: #0f3460;
+            border-radius: 4px;
+            margin-left: auto;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #666;
+        }
+
+        .status-indicator.connected {
+            background: #4caf50;
+        }
+
+        .status-indicator.connecting {
+            background: #ff9800;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .videos-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .video-wrapper {
+            background: #16213e;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .video-wrapper h3 {
+            margin: 0;
+            padding: 10px 15px;
+            background: #0f3460;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            display: block;
+            background: #000;
+        }
+
+        .local-video video {
+            transform: scaleX(-1);
+        }
+
+        .video-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .video-controls button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .remote-videos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .participant-video {
+            background: #16213e;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .participant-video h4 {
+            margin: 0;
+            padding: 8px 12px;
+            background: #0f3460;
+            font-size: 13px;
+        }
+
+        .participant-video video {
+            width: 100%;
+            display: block;
+            background: #000;
+            aspect-ratio: 16/9;
+        }
+
+        .layer-selector {
+            display: flex;
+            gap: 5px;
+            padding: 8px 12px;
+        }
+
+        .layer-selector button {
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .layer-selector button.active {
+            background: #00d9ff;
+            color: #1a1a2e;
+        }
+
+        .logs {
+            margin-top: 20px;
+            padding: 15px;
+            background: #16213e;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .logs h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #00d9ff;
+        }
+
+        .log-entry {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            padding: 3px 0;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.error {
+            color: #e94560;
+        }
+
+        .log-entry.success {
+            color: #4caf50;
+        }
+
+        .log-entry .timestamp {
+            color: #666;
+            margin-right: 8px;
+        }
+
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            color: #e94560;
+            font-size: 12px;
+        }
+
+        .recording-indicator.active {
+            display: flex;
+        }
+
+        .recording-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e94560;
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WebRTC SFU Test Client</h1>
+
+        <div class="controls">
+            <input type="text" id="roomId" placeholder="Room ID" value="test-room">
+            <input type="text" id="displayName" placeholder="Display Name" value="">
+            <button id="joinBtn" class="btn-primary">Join Room</button>
+            <button id="leaveBtn" class="btn-danger" disabled>Leave Room</button>
+            <button id="recordBtn" class="btn-secondary" disabled>Start Recording</button>
+
+            <div class="recording-indicator" id="recordingIndicator">
+                <span class="recording-dot"></span>
+                <span>Recording</span>
+            </div>
+
+            <div class="status">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="statusText">Disconnected</span>
+            </div>
+        </div>
+
+        <div class="videos-container">
+            <div class="video-wrapper local-video">
+                <h3>
+                    <span>Local Video</span>
+                    <div class="video-controls">
+                        <button id="toggleVideo" class="btn-secondary">Video Off</button>
+                        <button id="toggleAudio" class="btn-secondary">Mute</button>
+                    </div>
+                </h3>
+                <video id="localVideo" autoplay muted playsinline></video>
+            </div>
+        </div>
+
+        <div class="remote-videos" id="remoteVideos"></div>
+
+        <div class="logs">
+            <h3>Connection Logs</h3>
+            <div id="logContainer"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

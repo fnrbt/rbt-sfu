@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rbt.Sfu.Server/Rbt.Sfu.Server.fsproj" />
+    <Project Path="src/Rbt.Sfu/Rbt.Sfu.fsproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rbt.Sfu.Tests.fsproj" />
+  </Folder>
+</Solution>
